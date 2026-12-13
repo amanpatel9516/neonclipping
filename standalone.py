@@ -23,7 +23,14 @@ def attach(app,DATA,state,probe):
         with lock:
             record={**state.get(job,{}),**record}
             state[job]=record
-            temp=DATA/(job+'.state.tmp');temp.write_text(json.dumps(record),encoding='utf-8');temp.replace(DATA/(job+'.state.json'))
+            temp=DATA/(job+'.state.tmp')
+            temp.write_text(json.dumps(record),encoding='utf-8')
+            for _ in range(10):
+                try:
+                    temp.replace(DATA/(job+'.state.json'))
+                    break
+                except OSError:
+                    time.sleep(0.02)
     # Completed work survives a restart; active work reports interruption.
     for f in DATA.glob('*.state.json'):
         try:

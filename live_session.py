@@ -135,8 +135,12 @@ class LiveSession:
     def _run(self):
         try:
             log = open(self.dir / 'streamlink.log', 'wb')
-            self.proc = subprocess.Popen([sys.executable, '-m', 'streamlink', '--loglevel', 'warning', '--twitch-disable-ads', '--stdout', self.url, 'best'],
-                                         stdout=open(self.rec, 'wb'), stderr=log)
+            cmd = [sys.executable, '-m', 'streamlink', '--loglevel', 'warning',
+                   '--stream-timeout', '60', '--stream-segment-timeout', '20',
+                   '--retry-open', '5', '--retry-streams', '5',
+                   '--hls-playlist-reload-attempts', '5',
+                   '--twitch-disable-ads', '--stdout', self.url, 'best']
+            self.proc = subprocess.Popen(cmd, stdout=open(self.rec, 'wb'), stderr=log)
             deadline = time.time() + 90
             while self.t0 is None:
                 if self.proc.poll() is not None:
